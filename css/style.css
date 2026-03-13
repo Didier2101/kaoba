@@ -1,0 +1,143 @@
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Montserrat:ital,wght@0,900;1,900&display=swap');
+
+:root {
+    --brand-primary: #ff4d85;
+    --brand-dark: #1a1a1a;
+    --brand-light: #fdf7f9;
+    --brand-pink-light: #fce4ec;
+    --brand-gradient: linear-gradient(135deg, #ff85a9 0%, #ff4d85 100%);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--brand-light);
+    color: var(--brand-dark);
+    font-family: 'Inter', sans-serif;
+    overflow-x: hidden;
+}
+
+.font-serif {
+    font-family: 'Montserrat', sans-serif;
+}
+
+/* Scrollbar Hide */
+.scrollbar-hide::-webkit-scrollbar {
+    display: none;
+}
+.scrollbar-hide {
+    -ms-overflow-style: none;
+    scrollbar-width: none;
+}
+
+/* Glassmorphism */
+.glass-nav {
+    background: rgba(255, 249, 251, 0.8);
+    backdrop-filter: blur(20px);
+    -webkit-backdrop-filter: blur(20px);
+}
+
+/* Premium Buttons */
+.premium-btn {
+    background: var(--brand-dark);
+    color: var(--brand-light) !important;
+    padding: 1.25rem 2.5rem;
+    border-radius: 9999px;
+    font-weight: 900;
+    text-transform: uppercase;
+    letter-spacing: 0.15em;
+    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 0.75rem;
+    border: none;
+    cursor: pointer;
+}
+
+.premium-btn:hover {
+    background: var(--brand-primary);
+    transform: translateY(-5px);
+    box-shadow: 0 20px 40px rgba(233, 30, 99, 0.3);
+}
+
+/* Grid System */
+.product-grid-refined {
+    display: grid;
+    grid-template-columns: repeat(1, minmax(0, 1fr));
+    gap: 2rem;
+}
+
+@media (min-width: 1024px) {
+    .product-grid-refined {
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+}
+
+/* Product Cards */
+.product-card {
+    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+}
+
+.product-card:hover {
+    transform: translateY(-10px);
+    box-shadow: 0 40px 80px -20px rgba(233, 30, 99, 0.15);
+}
+
+/* Modal Animations */
+#product-modal-overlay.hidden {
+    opacity: 0;
+    pointer-events: none;
+}
+#product-modal-overlay {
+    opacity: 1;
+    pointer-events: auto;
+}
+
+/* Selection Chips */
+.option-chip {
+    border: 2px solid #F5F5F5;
+    padding: 0.6rem 1.25rem;
+    border-radius: 1.25rem;
+    font-weight: 900;
+    cursor: pointer;
+    transition: all 0.3s;
+    font-size: 0.75rem;
+    text-transform: uppercase;
+    letter-spacing: 0.1em;
+    background: white;
+}
+.option-chip.active {
+    border-color: var(--brand-primary);
+    background: var(--brand-primary);
+    color: var(--brand-light);
+    transform: scale(1.05);
+    box-shadow: 0 10px 20px rgba(233, 30, 99, 0.2);
+}
+
+/* Marquee / Marquesina */
+.marquee-container {
+    overflow: hidden;
+    white-space: nowrap;
+    position: relative;
+    width: 100%;
+}
+.marquee-content {
+    display: inline-flex;
+    animation: marquee 15s linear infinite;
+}
+@keyframes marquee {
+    0% { transform: translateX(0); }
+    100% { transform: translateX(-50%); }
+}
+
+/* Custom Scroll for Modal on Mobile */
+@media (max-width: 768px) {
+    #product-modal {
+        height: 100%;
+        max-height: 100vh;
+        border-radius: 0;
+    }
+}
