@@ -1,4 +1,4 @@
-@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Montserrat:ital,wght@0,900;1,900&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Montserrat:ital,wght@0,900;1,900&family=Outfit:wght@700&display=swap');
 
 :root {
     --brand-primary: #B87D87;
@@ -17,6 +17,15 @@ body {
     color: var(--brand-dark);
     font-family: 'Inter', sans-serif;
     overflow-x: hidden;
+}
+
+/* Addi Text Logo Style */
+.addi-text {
+    font-family: 'Outfit', sans-serif;
+    color: #0062FF;
+    font-weight: 700;
+    font-size: 1.25rem;
+    letter-spacing: -0.02em;
 }
 
 .font-serif {
