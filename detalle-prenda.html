@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="es">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Detalle de Prenda | Kaoba Shop</title>
+    
+    <!-- Scripts & Styles -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="js/tailwind-config.js"></script>
+    <link rel="stylesheet" href="css/style.css">
+    <link href="https://unpkg.com/aos@2.3.1/dist/aos.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.css" />
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+
+</head>
+
+<body class="bg-brand-light font-sans text-brand-dark">
+
+    <nav class="sticky top-0 w-full z-40 glass-nav border-b border-brand-primary/5">
+        <!-- Content injected or simplified -->
+        <div class="max-w-7xl mx-auto px-4 md:px-8 py-4 flex justify-between items-center">
+             <div class="cursor-pointer" onclick="window.location.href='index.html'">
+                <span class="font-logo text-3xl text-brand-dark">Kaoba</span>
+            </div>
+            <a href="catalogo.html" class="text-[10px] font-black uppercase tracking-widest text-gray-500 hover:text-brand-primary transition-colors">Volver al Catálogo</a>
+        </div>
+    </nav>
+
+    <main id="detalle-container" class="max-w-7xl mx-auto px-4 py-12 md:py-20 min-h-screen">
+        <!-- JS will inject the detailed product view here -->
+        <div class="flex flex-col md:flex-row gap-12 animate-pulse">
+            <div class="w-full md:w-1/2 h-[500px] bg-gray-200 rounded-sm"></div>
+            <div class="w-full md:w-1/2 space-y-6">
+                <div class="h-4 w-24 bg-gray-200"></div>
+                <div class="h-10 w-64 bg-gray-200"></div>
+                <div class="h-24 w-full bg-gray-200"></div>
+            </div>
+        </div>
+    </main>
+
+    <!-- Footer same as catalog -->
+    <footer class="bg-white border-t border-gray-100 py-16">
+        <div class="max-w-7xl mx-auto px-4 text-center">
+            <p class="text-[10px] uppercase tracking-widest text-gray-400">Kaoba Shop &copy; 2024 - Todos los derechos reservados</p>
+        </div>
+    </footer>
+
+    <!-- Scripts -->
+    <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+    <script src="js/main.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const params = new URLSearchParams(window.location.search);
+            const productCode = params.get('id');
+            if (productCode) {
+                // Wait for products to load from main.js (which runs on load)
+                const checkInterval = setInterval(() => {
+                    if (window.products && window.products.length > 0) {
+                        clearInterval(checkInterval);
+                        renderSingleProductDetail(productCode);
+                    }
+                }, 100);
+            } else {
+                window.location.href = 'catalogo.html';
+            }
+        });
+
+        function renderSingleProductDetail(code) {
+            const p = window.products.find(prod => prod.codigo === code);
+            const container = document.getElementById('detalle-container');
+            if (!p) {
+                container.innerHTML = `<div class="text-center py-20"><p>Prenda no encontrada.</p><a href="catalogo.html" class="text-brand-primary underline">Volver</a></div>`;
+                return;
+            }
+
+            // Update Page Title
+            document.title = `${p.nombre} | Kaoba Shop`;
+
+            container.innerHTML = `
+                <div class="flex flex-col md:flex-row gap-12 lg:gap-20">
+                    <div class="w-full md:w-1/2">
+                        <div class="swiper detailSwiper w-full h-[500px] md:h-[700px] bg-white shadow-sm overflow-hidden">
+                            <div class="swiper-wrapper">
+                                <div class="swiper-slide"><img src="${p.imagen_1}" class="w-full h-full object-cover"></div>
+                                ${p.imagen_2 ? `<div class="swiper-slide"><img src="${p.imagen_2}" class="w-full h-full object-cover"></div>` : ''}
+                                ${p.imagen_3 ? `<div class="swiper-slide"><img src="${p.imagen_3}" class="w-full h-full object-cover"></div>` : ''}
+                            </div>
+                            <div class="swiper-button-next !text-brand-dark"></div>
+                            <div class="swiper-button-prev !text-brand-dark"></div>
+                            <div class="swiper-pagination"></div>
+                        </div>
+                    </div>
+                    <div class="w-full md:w-1/2 flex flex-col pt-4">
+                        <p class="text-[11px] font-black uppercase tracking-[0.4em] text-brand-primary mb-4">${p.categoria}</p>
+                        <h1 class="text-3xl md:text-6xl font-serif text-brand-dark mb-6 uppercase tracking-tight">${p.nombre}</h1>
+                        <p class="text-gray-600 text-sm md:text-lg leading-relaxed mb-10 font-light max-w-xl">${p.descripcion}</p>
+                        
+                        <div class="mb-8">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Tallas Disponibles</p>
+                            <div class="flex gap-3">
+                                ${p.tallas.map(t => `<div class="px-4 py-2 border border-gray-200 text-xs font-bold uppercase text-gray-600">${t}</div>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="mb-12">
+                            <p class="text-[10px] font-bold uppercase tracking-widest text-gray-400 mb-4">Colores</p>
+                            <div class="flex gap-3">
+                                ${p.colores.map(c => `<div class="px-4 py-2 border border-blue-100 bg-blue-50 text-[10px] font-bold uppercase text-blue-600">${c}</div>`).join('')}
+                            </div>
+                        </div>
+
+                        <div class="border-t border-gray-100 pt-10 flex flex-col sm:flex-row items-center gap-8">
+                            <div class="text-3xl md:text-4xl font-bold text-brand-dark">$${(parseInt(p.precio) * 1000).toLocaleString()}</div>
+                            <button onclick="openProductModal('${p.codigo}')" class="premium-btn flex-1 w-full sm:w-auto">
+                                <i data-lucide="shopping-bag" class="w-5 h-5"></i>
+                                Comprar Ahora
+                            </button>
+                        </div>
+
+                        <div class="mt-16 flex items-center gap-4 p-6 bg-brand-pink-light/50 rounded-sm">
+                            <i data-lucide="truck" class="text-brand-primary w-6 h-6"></i>
+                            <div>
+                                <p class="text-xs font-black uppercase tracking-widest text-brand-dark">Envíos Seguros</p>
+                                <p class="text-[10px] text-gray-500">Recibe en la puerta de tu casa. Pago contraentrega disponible.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (window.Swiper) {
+                new Swiper(".detailSwiper", {
+                    navigation: { nextEl: ".swiper-button-next", prevEl: ".swiper-button-prev" },
+                    pagination: { el: ".swiper-pagination", clickable: true },
+                    autoplay: { delay: 4000 }
+                });
+            }
+            if (window.lucide) lucide.createIcons();
+        }
+    </script>
+</body>
+</html>
