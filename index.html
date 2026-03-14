@@ -30,26 +30,7 @@
 
     <!-- Tailwind CSS -->
     <script src="https://cdn.tailwindcss.com"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        brand: {
-                            primary: '#B87D87', // Elegant Dusty Rose
-                            dark: '#2A2425',    // Warm Charcoal
-                            light: '#FCFAFA',   // Warm White
-                            'pink-light': '#F7F0F1' // Premium Blush
-                        }
-                    },
-                    fontFamily: {
-                        'logo': ['"Great Vibes"', 'cursive'],
-                        'subtitle': ['"Cinzel"', 'serif']
-                    }
-                }
-            }
-        }
-    </script>
+    <script src="js/tailwind-config.js"></script>
 
     <!-- External CSS -->
     <link rel="stylesheet" href="css/style.css">
@@ -63,29 +44,8 @@
     <!-- SweetAlert2 -->
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 
-    <!-- Meta Pixel Code (Dummy) -->
-    <script>
-        // !-- REPLACE 'YOUR_PIXEL_ID' WITH ACTUAL META PIXEL ID --
-        /*
-        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
-        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
-        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
-        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,document,'script','https://connect.facebook.net/en_US/fbevents.js');
-        fbq('init', 'YOUR_PIXEL_ID'); 
-        fbq('track', 'PageView');
-        */
-    </script>
-
-    <!-- TikTok Pixel Code (Dummy) -->
-    <script>
-        // !-- REPLACE 'YOUR_TIKTOK_PIXEL_ID' WITH ACTUAL ID --
-        /*
-        !function (w, d, t) { w.TiktokAnalyticsObject=t;var ttq=w[t]=w[t]||[];ttq.methods=["page","track","identify","instances","debug","on","off","once","ready","alias","group","enableCookie","disableCookie"];ttq.setAndDefer=function(t,e){t[e]=function(){t.push([e].concat(Array.prototype.slice.call(arguments,0)))}};for(var i=0;i<ttq.methods.length;i++)ttq.setAndDefer(ttq,ttq.methods[i]);ttq.instance=function(t){for(var e=ttq._i[t]||[],n=0;n<ttq.methods.length;n++)ttq.setAndDefer(e,ttq.methods[n]);return e};ttq.load=function(e,n){var i="https://analytics.tiktok.com/i18n/pixel/events.js";ttq._i=ttq._i||{},ttq._i[e]=[],ttq._i[e]._u=i,ttq._t=ttq._t||{},ttq._t[e]=+new Date,ttq._o=ttq._o||{},ttq._o[e]=n||{};var o=document.createElement("script");o.type="text/javascript",o.async=!0,o.src=i+"?sdkid="+e+"&lib="+t;var a=document.getElementsByTagName("script")[0];a.parentNode.insertBefore(o,a)};
-        ttq.load('YOUR_TIKTOK_PIXEL_ID');
-        ttq.page();
-        }(window, document, 'ttq');
-        */
-    </script>
+    <!-- Tracking Pixels -->
+    <script src="js/pixels.js"></script>
 </head>
 
 <body class="bg-brand-light text-brand-dark">
@@ -171,9 +131,9 @@
             <div class="flex-1 relative w-full" data-aos="zoom-in">
                 <div class="absolute inset-0 bg-gray-100 transform translate-x-4 translate-y-4">
                 </div>
-                <img id="hero-main-image" src="https://images.unsplash.com/photo-1490481651871-ab68de25d43d?q=80&w=1200&auto=format&fit=crop"
+                <img id="hero-main-image" src=""
                     alt="Kaoba Nueva Colección"
-                    class="relative w-full h-[500px] md:h-[600px] object-cover shadow-lg hover:scale-[1.02] transition-transform duration-700">
+                    class="relative w-full h-[500px] md:h-[600px] object-cover shadow-lg hover:scale-[1.02] transition-transform duration-700 bg-gray-100">
                 <!-- Floating Card -->
                 <div class="absolute -bottom-6 -left-6 bg-white p-6 shadow-xl hidden md:block border border-gray-100">
                     <div class="flex items-center gap-4">
@@ -214,8 +174,8 @@
             </div>
             <div class="flex-1 w-full" data-aos="fade-left">
                 <div class="relative flex gap-4 h-[400px] md:h-[500px]">
-                    <img src="https://images.unsplash.com/photo-1515886657613-9f3515b0c78f?q=80&w=600&auto=format&fit=crop" class="w-1/2 h-full object-cover rounded-tl-[3rem] rounded-br-[3rem] shadow-lg mt-8">
-                    <img src="https://images.unsplash.com/photo-1539008835657-9e8e9680c956?q=80&w=600&auto=format&fit=crop" class="w-1/2 h-full object-cover rounded-tr-[3rem] rounded-bl-[3rem] shadow-lg mb-8">
+                    <img id="esencia-img-1" src="" class="w-1/2 h-full object-cover rounded-tl-[3rem] rounded-br-[3rem] shadow-lg mt-8 bg-gray-100">
+                    <img id="esencia-img-2" src="" class="w-1/2 h-full object-cover rounded-tr-[3rem] rounded-bl-[3rem] shadow-lg mb-8 bg-gray-100">
                 </div>
             </div>
         </div>
@@ -256,11 +216,12 @@
                         <i data-lucide="map-pin" class="w-5 h-5"></i>
                     </div>
                     <h3 class="text-xl font-black mb-3 text-brand-dark">Visítanos</h3>
-                    <p class="text-gray-700 text-sm leading-relaxed">
+                    <p class="text-gray-700 text-sm leading-relaxed mb-4">
                         Centro Comercial Gran Plaza Soacha<br>
                         <strong class="text-brand-dark">Local 203B (Piso 2)</strong><br>
                         <span class="text-xs text-gray-600">Frente al portal de San Mateo</span>
                     </p>
+                    <iframe src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d1988.4287841164603!2d-74.20245645607386!3d4.580252515099238!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x8e3f9faabfbde5cb%3A0xe54bed5dfab455b5!2sGran%20Plaza%20Soacha!5e0!3m2!1ses!2sco!4v1714521404000!5m2!1ses!2sco" width="100%" height="200" style="border:0; border-radius: 0.5rem;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade"></iframe>
                 </div>
                 <!-- Redes Sociales -->
                 <div class="flex flex-col items-center md:items-start" data-aos="fade-up" data-aos-delay="100">

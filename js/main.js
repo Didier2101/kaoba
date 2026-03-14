@@ -53,6 +53,8 @@ async function fetchConfig() {
         
         let heroUrl = '';
         let topBarText = '';
+        let esencia1Url = '';
+        let esencia2Url = '';
         
         lines.forEach(line => {
             const cols = line.split(',');
@@ -66,6 +68,8 @@ async function fetchConfig() {
                 if (key.includes('anuncio') || key.includes('bar')) {
                     topBarText = val;
                 }
+                if (key.includes('esencia 1')) esencia1Url = val;
+                if (key.includes('esencia 2')) esencia2Url = val;
             }
         });
         
@@ -74,6 +78,16 @@ async function fetchConfig() {
             heroImg.src = heroUrl;
         }
         
+        const e1Img = document.getElementById('esencia-img-1');
+        if (e1Img && esencia1Url && esencia1Url.startsWith('http')) {
+            e1Img.src = esencia1Url;
+        }
+
+        const e2Img = document.getElementById('esencia-img-2');
+        if (e2Img && esencia2Url && esencia2Url.startsWith('http')) {
+            e2Img.src = esencia2Url;
+        }
+
         const topBar = document.getElementById('top-announcement-bar');
         if (topBar && topBarText) {
             topBar.innerHTML = topBarText;
