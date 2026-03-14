@@ -19,11 +19,15 @@
                 extend: {
                     colors: {
                         brand: {
-                            primary: '#ff4d85',
-                            dark: '#1a1a1a',
-                            light: '#fdf7f9',
-                            'pink-light': '#fce4ec'
+                            primary: '#B87D87', // Elegant Dusty Rose
+                            dark: '#2A2425',    // Warm Charcoal
+                            light: '#FCFAFA',   // Warm White
+                            'pink-light': '#F7F0F1' // Premium Blush
                         }
+                    },
+                    fontFamily: {
+                        'logo': ['"Great Vibes"', 'cursive'],
+                        'subtitle': ['"Cinzel"', 'serif']
                     }
                 }
             }
@@ -44,6 +48,7 @@
 
     <!-- Fonts -->
     <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Montserrat:ital,wght@0,900;1,900&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Cinzel:wght@500;700&display=swap" rel="stylesheet">
 
     <style>
         :root {
@@ -95,9 +100,12 @@
     <nav class="sticky top-0 w-full z-50 glass-nav border-b border-brand-primary/5">
         <div class="max-w-7xl mx-auto px-4 md:px-8">
             <div class="flex justify-between items-center h-16 md:h-20">
-                <div class="flex flex-col">
-                    <a href="index.html" class="font-serif text-2xl md:text-3xl font-black text-brand-primary tracking-tighter italic leading-none">KAOBA</a>
-                    <span class="text-[8px] font-black uppercase tracking-[0.4em] text-gray-700">Boutique en Soacha</span>
+                <div class="flex flex-col items-center justify-center cursor-pointer" onclick="window.location.href='index.html'">
+                    <span class="font-logo text-4xl md:text-5xl text-brand-dark leading-none pb-1 relative mb-1">
+                        Kaoba
+                        <div class="absolute bottom-0 left-[-15%] right-[-15%] h-[1px] bg-brand-dark/60"></div>
+                    </span>
+                    <span class="font-subtitle text-[8px] md:text-[9px] font-bold uppercase tracking-[0.35em] text-brand-dark">TIENDAS DE ROPA</span>
                 </div>
 
                 <div class="flex items-center gap-4">
@@ -131,10 +139,10 @@
     </nav>
 
     <!-- Header Section -->
-    <section class="pt-32 md:pt-48 pb-20 px-4">
+    <section class="pt-8 md:pt-16 pb-20 px-4">
         <div class="max-w-7xl mx-auto text-center mb-16">
-            <h1 class="text-4xl md:text-6xl font-serif font-black text-brand-dark leading-none mb-6 italic">Universo <span class="text-brand-primary">Kaoba</span></h1>
-            <p class="text-gray-700 font-bold uppercase tracking-[0.3em] text-[10px]">Catálogo Autogestionado en Tiempo Real</p>
+            <h1 class="text-4xl md:text-6xl font-serif text-brand-dark leading-none mb-6 uppercase tracking-widest">Nuestra <span class="font-logo font-light text-brand-primary normal-case text-5xl md:text-7xl">Colección</span></h1>
+            <p class="text-brand-primary/80 font-bold uppercase tracking-[0.3em] text-[10px]">Catálogo Exclusivo en Tiempo Real</p>
         </div>
 
         <div class="max-w-7xl mx-auto px-4 relative min-h-[500px]">
@@ -159,9 +167,9 @@
     <div id="cart-overlay" class="fixed inset-0 bg-brand-dark/60 z-[90] hidden backdrop-blur-sm transition-all"></div>
     <aside id="cart-sidebar" class="fixed top-0 right-0 w-full max-w-md h-full bg-white z-[100] translate-x-full shadow-2xl flex flex-col transition-transform duration-500">
         <div class="p-8 border-b border-gray-50 flex justify-between items-center">
-            <h2 class="text-2xl font-serif font-black text-brand-primary italic">Mi Closet Kaoba</h2>
-            <button id="close-cart" class="p-3 hover:bg-pink-50 rounded-full transition-colors">
-                <i data-lucide="x" class="w-6 h-6 text-brand-primary"></i>
+            <h2 class="text-lg font-serif text-brand-dark uppercase tracking-widest">Shopping Bag</h2>
+            <button id="close-cart" class="p-3 hover:bg-gray-50 rounded-full transition-colors">
+                <i data-lucide="x" class="w-5 h-5 text-brand-dark"></i>
             </button>
         </div>
         <div id="cart-items" class="flex-1 overflow-y-auto p-8 space-y-6">
@@ -169,8 +177,8 @@
         </div>
         <div class="p-8 bg-brand-light border-t border-gray-200">
             <div class="flex justify-between items-center mb-6">
-                <span class="font-bold text-gray-700 uppercase tracking-widest text-[10px]">Inversión</span>
-                <span id="cart-total" class="text-3xl font-black text-brand-primary">$0</span>
+                <span class="font-bold text-gray-500 uppercase tracking-widest text-[10px]">Total</span>
+                <span id="cart-total" class="text-2xl font-serif text-brand-dark">$0</span>
             </div>
             
             <!-- Checkout Form -->
@@ -207,14 +215,14 @@
     </div>
 
     <!-- Banner de Envíos -->
-    <div class="bg-brand-pink-light py-8 border-t border-brand-primary/10 w-full mt-20 relative z-[45]">
+    <div class="bg-brand-pink-light py-8 text-brand-dark mt-20 relative z-[45] shadow-inner">
         <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-center gap-4 text-center">
-            <div class="w-12 h-12 bg-white rounded-full flex items-center justify-center text-brand-primary shadow-sm">
-                <i data-lucide="truck" class="w-6 h-6"></i>
+            <div class="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center text-brand-primary">
+                <i data-lucide="truck" class="w-5 h-5"></i>
             </div>
             <div>
-                <h4 class="font-serif font-black text-xl text-brand-dark italic mb-1">Envíos Nacionales</h4>
-                <p class="text-[10px] uppercase tracking-widest text-gray-700 font-bold">Y servicio contraentrega en Bogotá y Soacha</p>
+                <h4 class="font-serif text-lg text-brand-dark mb-1 uppercase tracking-widest font-bold">Envíos Nacionales</h4>
+                <p class="text-[9px] uppercase tracking-widest text-brand-primary/80 font-bold">Servicio Contraentrega en Bogotá y Soacha</p>
             </div>
         </div>
     </div>

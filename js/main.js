@@ -13,14 +13,25 @@ function parseCSV(csvText) {
     // The first column is a quoted list of all headers, discard it and use specific indices
     // Lines format: codigo,nombre,precio,categoria,tallas,colores,descripcion,imagen_1,imagen_2,imagen_3
     return lines.slice(1).map(line => {
-        const values = line.split(',').map(v => v.trim().replace(/^"|"$/g, ''));
+        const values = [];
+        let startValue = 0;
+        let inQuotes = false;
+        for (let i = 0; i < line.length; i++) {
+            if (line[i] === '"') inQuotes = !inQuotes;
+            else if (line[i] === ',' && !inQuotes) {
+                values.push(line.substring(startValue, i).trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
+                startValue = i + 1;
+            }
+        }
+        values.push(line.substring(startValue).trim().replace(/^"|"$/g, '').replace(/""/g, '"'));
+        
         return {
             codigo: values[0],
             nombre: values[1],
             precio: values[2],
             categoria: values[3],
-            tallas: values[4] ? values[4].split('-') : [],
-            colores: values[5] ? values[5].split('-') : [],
+            tallas: values[4] ? values[4].split(/[,-]/).map(v => v.trim()).filter(Boolean) : [],
+            colores: values[5] ? values[5].split(/[,-]/).map(v => v.trim()).filter(Boolean) : [],
             descripcion: values[6],
             imagen_1: values[7],
             imagen_2: values[8],
@@ -58,10 +69,10 @@ async function fetchProducts() {
 
     if (grid) {
         grid.innerHTML = Array(6).fill(0).map(() => `
-            <div class="bg-white rounded-[2.5rem] p-4 animate-pulse">
-                <div class="h-80 bg-gray-100 rounded-[2rem] mb-6"></div>
-                <div class="h-4 w-full bg-gray-100 rounded mb-4"></div>
-                <div class="h-8 w-24 bg-gray-100 rounded"></div>
+            <div class="bg-white p-2 animate-pulse border border-gray-50">
+                <div class="h-80 bg-gray-100 mb-6 rounded-sm"></div>
+                <div class="h-4 w-full bg-gray-100 mb-4 rounded-sm"></div>
+                <div class="h-8 w-24 bg-gray-100 rounded-sm"></div>
             </div>
         `).join('');
     }
@@ -94,7 +105,7 @@ function renderProductsByCategory(items) {
     const tabsContainer = document.getElementById('category-tabs');
     if (tabsContainer) {
         tabsContainer.innerHTML = categorias.map((cat, index) => `
-            <button onclick="filterByCategory('${cat}')" id="tab-${cat.replace(/\s+/g, '-')}" class="category-tab px-6 py-3 rounded-full font-bold text-sm transition-all border-2 ${index === 0 ? 'bg-brand-primary text-brand-light border-brand-primary' : 'bg-transparent text-gray-500 border-gray-200 hover:border-brand-primary/50 hover:text-brand-primary'}">
+            <button onclick="filterByCategory('${cat}')" id="tab-${cat.replace(/\s+/g, '-')}" class="category-tab px-4 py-2 text-[10px] md:text-xs uppercase tracking-[0.2em] transition-all border-b-2 ${index === 0 ? 'border-brand-primary text-brand-dark font-bold' : 'border-transparent text-gray-400 hover:text-brand-dark'}">
                 ${cat}
             </button>
         `).join('');
@@ -115,14 +126,14 @@ window.filterByCategory = (catSelected) => {
 
     // Actualizar estilos activos de los Tabs
     document.querySelectorAll('.category-tab').forEach(tab => {
-        tab.classList.remove('bg-brand-primary', 'text-brand-light', 'border-brand-primary');
-        tab.classList.add('bg-transparent', 'text-gray-700', 'border-gray-300');
+        tab.classList.remove('border-brand-primary', 'text-brand-dark', 'font-bold');
+        tab.classList.add('border-transparent', 'text-gray-400');
     });
 
     const activeTab = document.getElementById(`tab-${catSelected.replace(/\s+/g, '-')}`);
     if (activeTab) {
-        activeTab.classList.remove('bg-transparent', 'text-gray-700', 'border-gray-300');
-        activeTab.classList.add('bg-brand-primary', 'text-brand-light', 'border-brand-primary');
+        activeTab.classList.remove('border-transparent', 'text-gray-400');
+        activeTab.classList.add('border-brand-primary', 'text-brand-dark', 'font-bold');
     }
 
     const catProducts = window.allProductsData.filter(p => p.categoria === catSelected);
@@ -132,17 +143,17 @@ window.filterByCategory = (catSelected) => {
             ${catProducts.map(p => {
                 const price = parseInt(p.precio) * 1000;
                 return `
-                    <div onclick="openProductModal('${p.codigo}')" class="product-item product-card bg-white rounded-[2.5rem] p-4 group cursor-pointer inline-block w-full" data-aos-disabled="true">
-                        <div class="relative h-96 rounded-[2rem] overflow-hidden mb-6">
-                            <img src="${p.imagen_1}" class="w-full h-full object-cover group-hover:scale-110 transition-transform duration-700">
-                            <div class="absolute inset-0 bg-black/20 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <span class="bg-brand-light text-brand-dark px-6 py-3 rounded-full font-black text-xs uppercase tracking-widest shadow-2xl">Ver Detalle</span>
+                    <div onclick="openProductModal('${p.codigo}')" class="product-item product-card bg-white p-4 group cursor-pointer inline-block w-full border border-transparent hover:border-gray-100 transition-colors" data-aos-disabled="true">
+                        <div class="relative h-[26rem] md:h-96 overflow-hidden mb-4 bg-gray-50 rounded-sm">
+                            <img src="${p.imagen_1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                            <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <span class="bg-white text-black px-6 py-3 text-[10px] font-bold uppercase tracking-widest shadow-2xl">Visualizar</span>
                             </div>
                         </div>
-                        <h3 class="font-bold text-xl mb-2">${p.nombre}</h3>
-                        <div class="flex justify-between items-center">
-                            <span class="text-2xl font-black text-brand-primary italic">$${price.toLocaleString()}</span>
-                            <span class="text-[10px] font-black uppercase tracking-[0.2em] text-gray-500">${p.codigo}</span>
+                        <h3 class="font-normal text-sm md:text-base uppercase tracking-wider mb-2 text-gray-800">${p.nombre}</h3>
+                        <div class="flex justify-between items-center mt-3">
+                            <span class="text-sm font-bold text-black">$${price.toLocaleString()}</span>
+                            <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">${p.codigo}</span>
                         </div>
                     </div>
                 `;
@@ -165,8 +176,8 @@ function renderPhotoSlider(items) {
     });
 
     slider.innerHTML = photos.map(url => `
-        <div class="swiper-slide w-64 md:w-80">
-            <img src="${url}" class="w-full h-[300px] md:h-[450px] object-cover rounded-[2rem] shadow-lg">
+        <div class="swiper-slide w-64 md:w-[350px]">
+            <img src="${url}" class="w-full h-[400px] md:h-[500px] object-cover rounded-sm shadow-sm">
         </div>
     `).join('');
 
@@ -202,28 +213,28 @@ window.openProductModal = (id) => {
                 <div class="swiper-pagination !bottom-8"></div>
             </div>
         </div>
-        <div class="w-full md:w-1/2 p-8 md:p-16 flex flex-col justify-center">
-            <h4 class="text-xs font-black text-brand-primary uppercase tracking-[0.3em] mb-4">${p.categoria}</h4>
-            <h2 class="text-4xl md:text-5xl font-serif font-black mb-6 italic leading-tight">${p.nombre}</h2>
-            <p class="text-gray-700 text-base mb-10 leading-relaxed">${p.descripcion}</p>
+        <div class="w-full md:w-1/2 p-8 md:p-16 flex flex-col justify-center bg-white">
+            <h4 class="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-4">${p.categoria}</h4>
+            <h2 class="text-3xl md:text-5xl font-serif mb-6 uppercase tracking-wider text-brand-dark leading-tight">${p.nombre}</h2>
+            <p class="text-gray-600 text-sm md:text-base mb-10 leading-relaxed font-light">${p.descripcion}</p>
             
             <div class="mb-8">
-                <p class="text-[10px] font-black uppercase tracking-widest text-gray-600 mb-4">Tallas Disponibles</p>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-4">Seleccionar Talla</p>
                 <div class="flex gap-3">
                     ${p.tallas.map(t => `<div onclick="selectOption('size', '${t}', this)" class="option-chip ${t === selectedOptions.size ? 'active' : ''}">${t}</div>`).join('')}
                 </div>
             </div>
 
             <div class="mb-12">
-                <p class="text-[10px] font-black uppercase tracking-widest text-gray-600 mb-4">Colores</p>
+                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-4">Seleccionar Color</p>
                 <div class="flex gap-3">
                     ${p.colores.map(c => `<div onclick="selectOption('color', '${c}', this)" class="option-chip ${c === selectedOptions.color ? 'active' : ''}">${c}</div>`).join('')}
                 </div>
             </div>
 
-            <div class="flex flex-col md:flex-row gap-4 mt-auto">
-                <div class="text-4xl font-black text-brand-dark italic mb-4 md:mb-0">$${(parseInt(p.precio) * 1000).toLocaleString()}</div>
-                <button onclick="addToCart('${p.codigo}', '${p.nombre}', ${parseInt(p.precio) * 1000}, '${p.imagen_1}')" class="premium-btn flex-1 md:ml-8">
+            <div class="flex flex-col md:flex-row gap-6 mt-auto border-t border-gray-100 pt-8 items-center">
+                <div class="text-2xl font-bold text-brand-dark mb-4 md:mb-0 w-full md:w-auto text-center md:text-left">$${(parseInt(p.precio) * 1000).toLocaleString()}</div>
+                <button onclick="addToCart('${p.codigo}', '${p.nombre}', ${parseInt(p.precio) * 1000}, '${p.imagen_1}')" class="premium-btn flex-1 md:ml-auto w-full">
                     Añadir al Closet
                 </button>
             </div>
@@ -306,20 +317,20 @@ function updateUI() {
             total += item.price * item.quantity;
             count += item.quantity;
             return `
-                <div class="flex gap-5 items-center p-4 bg-gray-50 rounded-3xl">
-                    <img src="${item.image}" class="w-16 h-16 object-cover rounded-xl">
+                <div class="flex gap-5 items-center p-4 bg-white border border-gray-100 rounded-sm">
+                    <img src="${item.image}" class="w-16 h-16 object-cover rounded-sm">
                     <div class="flex-1">
                         <div class="flex justify-between">
-                            <h4 class="font-bold text-sm">${item.name}</h4>
-                            <button onclick="changeQty(${i}, -${item.quantity})" class="text-gray-300 hover:text-red-500"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
+                            <h4 class="font-bold text-sm uppercase tracking-wider">${item.name}</h4>
+                            <button onclick="changeQty(${i}, -${item.quantity})" class="text-gray-300 hover:text-red-500 ml-2"><i data-lucide="trash-2" class="w-4 h-4"></i></button>
                         </div>
-                        <p class="text-[8px] font-black text-gray-400 uppercase tracking-widest mt-1">${item.size} / ${item.color} - ${item.id}</p>
-                        <div class="flex justify-between items-center mt-2">
-                             <span class="font-black text-brand-primary text-sm">$${(item.price * item.quantity).toLocaleString()}</span>
-                             <div class="flex items-center gap-2 bg-white px-2 py-1 rounded-lg border border-gray-100">
-                                <button onclick="changeQty(${i}, -1)" class="w-4 h-4 flex items-center justify-center text-xs font-black">-</button>
-                                <span class="text-xs font-black">${item.quantity}</span>
-                                <button onclick="changeQty(${i}, 1)" class="w-4 h-4 flex items-center justify-center text-xs font-black">+</button>
+                        <p class="text-[8px] font-bold text-gray-400 uppercase tracking-widest mt-1">${item.size} / ${item.color} - ${item.id}</p>
+                        <div class="flex justify-between items-center mt-3">
+                             <span class="font-bold text-brand-dark text-sm">$${(item.price * item.quantity).toLocaleString()}</span>
+                             <div class="flex items-center gap-2 bg-gray-50 px-2 py-1 rounded-sm border border-gray-100">
+                                <button onclick="changeQty(${i}, -1)" class="w-4 h-4 flex items-center justify-center text-xs font-bold">-</button>
+                                <span class="text-xs font-bold text-gray-600">${item.quantity}</span>
+                                <button onclick="changeQty(${i}, 1)" class="w-4 h-4 flex items-center justify-center text-xs font-bold">+</button>
                              </div>
                         </div>
                     </div>

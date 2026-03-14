@@ -1,11 +1,11 @@
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;700;900&family=Montserrat:ital,wght@0,900;1,900&display=swap');
 
 :root {
-    --brand-primary: #ff4d85;
-    --brand-dark: #1a1a1a;
-    --brand-light: #fdf7f9;
-    --brand-pink-light: #fce4ec;
-    --brand-gradient: linear-gradient(135deg, #ff85a9 0%, #ff4d85 100%);
+    --brand-primary: #B87D87;
+    --brand-dark: #2A2425;
+    --brand-light: #FCFAFA;
+    --brand-pink-light: #F7F0F1;
+    --brand-gradient: linear-gradient(135deg, #CF9BA3 0%, #B87D87 100%);
 }
 
 html {
@@ -20,7 +20,7 @@ body {
 }
 
 .font-serif {
-    font-family: 'Montserrat', sans-serif;
+    font-family: 'Cinzel', serif;
 }
 
 /* Scrollbar Hide */
@@ -34,33 +34,36 @@ body {
 
 /* Glassmorphism */
 .glass-nav {
-    background: rgba(255, 249, 251, 0.8);
-    backdrop-filter: blur(20px);
-    -webkit-backdrop-filter: blur(20px);
+    background: rgba(255, 255, 255, 0.95);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+    border-bottom: 1px solid rgba(0,0,0,0.05);
 }
 
 /* Premium Buttons */
 .premium-btn {
     background: var(--brand-dark);
     color: var(--brand-light) !important;
-    padding: 1.25rem 2.5rem;
-    border-radius: 9999px;
-    font-weight: 900;
+    padding: 1rem 2.5rem;
+    border-radius: 2px;
+    font-weight: 600;
     text-transform: uppercase;
     letter-spacing: 0.15em;
-    transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    font-size: 0.85rem;
+    transition: all 0.3s ease-out;
     display: inline-flex;
     align-items: center;
     justify-content: center;
     gap: 0.75rem;
-    border: none;
+    border: 1px solid var(--brand-dark);
     cursor: pointer;
 }
 
 .premium-btn:hover {
-    background: var(--brand-primary);
-    transform: translateY(-5px);
-    box-shadow: 0 20px 40px rgba(233, 30, 99, 0.3);
+    background: transparent;
+    color: var(--brand-dark) !important;
+    transform: translateY(-2px);
+    box-shadow: 0 10px 20px rgba(0, 0, 0, 0.05);
 }
 
 /* Grid System */
@@ -73,17 +76,17 @@ body {
 @media (min-width: 1024px) {
     .product-grid-refined {
         grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 2.5rem;
     }
 }
 
 /* Product Cards */
 .product-card {
-    transition: all 0.5s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+    transition: all 0.4s ease-out;
 }
 
 .product-card:hover {
-    transform: translateY(-10px);
-    box-shadow: 0 40px 80px -20px rgba(233, 30, 99, 0.15);
+    transform: translateY(-5px);
 }
 
 /* Modal Animations */
@@ -98,23 +101,24 @@ body {
 
 /* Selection Chips */
 .option-chip {
-    border: 2px solid #F5F5F5;
+    border: 1px solid #E5E5E5;
     padding: 0.6rem 1.25rem;
-    border-radius: 1.25rem;
-    font-weight: 900;
+    border-radius: 2px;
+    font-weight: 500;
     cursor: pointer;
     transition: all 0.3s;
     font-size: 0.75rem;
     text-transform: uppercase;
     letter-spacing: 0.1em;
     background: white;
+    color: var(--brand-dark);
 }
 .option-chip.active {
     border-color: var(--brand-primary);
     background: var(--brand-primary);
     color: var(--brand-light);
-    transform: scale(1.05);
-    box-shadow: 0 10px 20px rgba(233, 30, 99, 0.2);
+    transform: none;
+    box-shadow: none;
 }
 
 /* Marquee / Marquesina */
