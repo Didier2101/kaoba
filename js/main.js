@@ -340,44 +340,50 @@ window.openProductModal = (id) => {
     }
 
     content.innerHTML = `
-        <div class="w-full md:w-1/2 h-[50vh] md:h-full bg-gray-50 flex items-center justify-center relative">
+        <div class="w-full md:w-1/2 h-[50vh] md:h-full bg-gray-50 flex shadow-inner relative">
             <div id="modal-carousel" class="swiper modalSwiper w-full h-full">
                 <div class="swiper-wrapper">
                     <div class="swiper-slide"><img src="${p.imagen_1}" class="w-full h-full object-cover"></div>
                     ${p.imagen_2 ? `<div class="swiper-slide"><img src="${p.imagen_2}" class="w-full h-full object-cover"></div>` : ''}
                     ${p.imagen_3 ? `<div class="swiper-slide"><img src="${p.imagen_3}" class="w-full h-full object-cover"></div>` : ''}
                 </div>
-                <div class="swiper-pagination !bottom-8"></div>
+                <!-- Navigation Buttons -->
+                ${(p.imagen_2 || p.imagen_3) ? `
+                    <div class="swiper-button-prev !bg-white/80 !w-8 !h-8 md:!w-10 md:!h-10 !rounded-full !text-brand-dark shadow-sm backdrop-blur-sm after:!text-sm"></div>
+                    <div class="swiper-button-next !bg-white/80 !w-8 !h-8 md:!w-10 md:!h-10 !rounded-full !text-brand-dark shadow-sm backdrop-blur-sm after:!text-sm"></div>
+                ` : ''}
+                <div class="swiper-pagination !bottom-4"></div>
             </div>
         </div>
-        <div class="w-full md:w-1/2 p-8 md:p-16 flex flex-col justify-center bg-white">
-            <h4 class="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-4">${p.categoria}</h4>
-            <h2 class="text-3xl md:text-5xl font-serif mb-6 uppercase tracking-wider text-brand-dark leading-tight">${p.nombre}</h2>
-            <p class="text-gray-600 text-sm md:text-base mb-10 leading-relaxed font-light">${p.descripcion}</p>
-            
-            <div class="mb-8">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-4">Seleccionar Talla</p>
-                <div class="flex gap-3">
-                    ${p.tallas.map(t => `<div onclick="selectOption('size', '${t}', this)" class="option-chip ${t === selectedOptions.size ? 'active' : ''}">${t}</div>`).join('')}
+        <div class="w-full md:w-1/2 flex flex-col bg-white overflow-y-auto" style="max-height: 100vh;">
+            <div class="p-6 md:p-10 flex flex-col h-full">
+                <h4 class="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2">${p.categoria}</h4>
+                <h2 class="text-2xl md:text-4xl font-serif mb-4 uppercase tracking-wider text-brand-dark leading-tight">${p.nombre}</h2>
+                <p class="text-gray-600 text-xs md:text-sm mb-6 leading-relaxed font-light">${p.descripcion}</p>
+                
+                <div class="mb-6">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-3">Seleccionar Talla</p>
+                    <div class="flex gap-2 flex-wrap">
+                        ${p.tallas.map(t => `<div onclick="selectOption('size', '${t}', this)" class="option-chip ${t === selectedOptions.size ? 'active' : ''}">${t}</div>`).join('')}
+                    </div>
                 </div>
-            </div>
 
-            <div class="mb-12">
-                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-4">Seleccionar Color</p>
-                <div class="flex gap-3">
-                    ${p.colores.map(c => `<div onclick="selectOption('color', '${c}', this)" class="option-chip ${c === selectedOptions.color ? 'active' : ''}">${c}</div>`).join('')}
+                <div class="mb-8">
+                    <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-3">Seleccionar Color</p>
+                    <div class="flex gap-2 flex-wrap">
+                        ${p.colores.map(c => `<div onclick="selectOption('color', '${c}', this)" class="option-chip ${c === selectedOptions.color ? 'active' : ''}">${c}</div>`).join('')}
+                    </div>
                 </div>
-            </div>
 
-            <div class="flex flex-col md:flex-row gap-6 mt-auto border-t border-gray-100 pt-8 items-center">
-                <div class="text-2xl font-bold text-brand-dark mb-4 md:mb-0 w-full md:w-auto text-center md:text-left">$${(parseInt(p.precio) * 1000).toLocaleString()}</div>
-                <button onclick="addToCart('${p.codigo}', '${p.nombre}', ${parseInt(p.precio) * 1000}, '${p.imagen_1}')" class="premium-btn flex-1 md:ml-auto w-full">
-                    Añadir al Closet
-                </button>
+                <div class="flex flex-col sm:flex-row gap-4 mt-auto border-t border-gray-100 pt-6 items-center">
+                    <div class="text-xl md:text-2xl font-bold text-brand-dark w-full sm:w-auto text-center sm:text-left">$${(parseInt(p.precio) * 1000).toLocaleString()}</div>
+                    <button onclick="addToCart('${p.codigo}', '${p.nombre}', ${parseInt(p.precio) * 1000}, '${p.imagen_1}')" class="premium-btn flex-1 sm:ml-auto w-full text-xs">
+                        Añadir al Closet
+                    </button>
+                </div>
+                
+                ${relatedHTML}
             </div>
-            
-            ${relatedHTML}
-            
         </div>
     `;
 
@@ -391,7 +397,11 @@ window.openProductModal = (id) => {
     if (window.Swiper) {
         new Swiper(".modalSwiper", {
             grabCursor: true,
-            pagination: { el: ".swiper-pagination", clickable: true }
+            pagination: { el: ".swiper-pagination", clickable: true },
+            navigation: {
+                nextEl: '.swiper-button-next',
+                prevEl: '.swiper-button-prev',
+            }
         });
     }
 };
