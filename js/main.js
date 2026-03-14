@@ -219,8 +219,12 @@ window.setFilter = (type, value) => {
 
 window.clearCatalogFilters = () => {
     activeFilters = { category: '', size: '', color: '' };
+    currentPage = 1;
     applyCatalogFilters();
 };
+
+let currentPage = 1;
+const ITEMS_PER_PAGE = 12;
 
 window.applyCatalogFilters = () => {
     const gridContainer = document.getElementById('product-grid');
@@ -242,14 +246,32 @@ window.applyCatalogFilters = () => {
     if (activeFilters.color) filtered = filtered.filter(p => p.colores.includes(activeFilters.color));
     
     const noProductsMsg = document.getElementById('no-products-msg');
+    const loadMoreBtn = document.getElementById('load-more-container');
+    
     if (filtered.length === 0) {
         gridContainer.innerHTML = '';
         if(noProductsMsg) noProductsMsg.classList.remove('hidden');
+        if(loadMoreBtn) loadMoreBtn.classList.add('hidden');
         return;
     }
+    
     if (noProductsMsg) noProductsMsg.classList.add('hidden');
 
-    gridContainer.innerHTML = filtered.map(p => {
+    // Pagination Logic
+    const startIdx = 0;
+    const endIdx = currentPage * ITEMS_PER_PAGE;
+    const paginatedItems = filtered.slice(startIdx, endIdx);
+
+    // Show or hide Load More button
+    if (loadMoreBtn) {
+        if (filtered.length > endIdx) {
+            loadMoreBtn.classList.remove('hidden');
+        } else {
+            loadMoreBtn.classList.add('hidden');
+        }
+    }
+
+    gridContainer.innerHTML = paginatedItems.map(p => {
         const price = parseInt(p.precio) * 1000;
         return `
             <div onclick="openProductModal('${p.codigo}')" class="w-full sm:w-64 flex-shrink-0 cursor-pointer group bg-white border border-transparent hover:border-gray-100 transition-colors animate-fade-in p-2">
@@ -272,9 +294,21 @@ window.applyCatalogFilters = () => {
 };
 
 window.filterByCategory = (cat) => {
-    // Alias para cualquier llamado viejo
     activeFilters.category = cat;
+    currentPage = 1;
     applyCatalogFilters();
+};
+
+window.setFilter = (type, value) => {
+    if (activeFilters[type] === value) activeFilters[type] = '';
+    else activeFilters[type] = value;
+    currentPage = 1;
+    applyCatalogFilters();
+};
+
+window.loadMoreProducts = () => {
+    currentPage++;
+    applyCatalogFilters(true); // true = append
 };
 
 function renderPhotoSlider(items) {
