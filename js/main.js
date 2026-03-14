@@ -389,7 +389,7 @@ window.openProductModal = (id) => {
                 <div class="swiper-pagination !bottom-4"></div>
             </div>
         </div>
-        <div class="w-full md:w-1/2 flex flex-col bg-white overflow-y-auto" style="max-height: 100vh;">
+        <div class="w-full md:w-1/2 flex flex-col bg-white modal-info-col">
             <div class="p-6 md:p-10 flex flex-col h-full">
                 <h4 class="text-[10px] font-bold text-gray-500 uppercase tracking-[0.3em] mb-2">${p.categoria}</h4>
                 <h2 class="text-2xl md:text-4xl font-serif mb-4 uppercase tracking-wider text-brand-dark leading-tight">${p.nombre}</h2>

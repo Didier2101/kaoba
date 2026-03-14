@@ -38,48 +38,7 @@
     <!-- Tracking Pixels -->
     <script src="js/pixels.js"></script>
 
-    <style>
-        :root {
-            --brand-primary: #E91E63;
-            --brand-dark: #1A1A1A;
-            --brand-light: #FDF7F9;
-        }
 
-        .premium-btn {
-            background: var(--brand-dark);
-            color: white !important;
-            padding: 1.25rem 2.5rem;
-            border-radius: 9999px;
-            font-weight: 900;
-            text-transform: uppercase;
-            letter-spacing: 0.15em;
-            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
-            display: inline-flex;
-            align-items: center;
-            justify-content: center;
-            gap: 0.75rem;
-            border: none;
-            cursor: pointer;
-        }
-
-        .premium-btn:hover {
-            background: var(--brand-primary);
-            transform: translateY(-5px);
-            box-shadow: 0 20px 40px rgba(233, 30, 99, 0.3);
-        }
-
-        .product-grid-refined {
-            display: grid;
-            grid-template-columns: repeat(1, minmax(0, 1fr));
-            gap: 2rem;
-        }
-
-        @media (min-width: 1024px) {
-            .product-grid-refined {
-                grid-template-columns: repeat(3, minmax(0, 1fr));
-            }
-        }
-    </style>
 </head>
 
 <body class="bg-brand-light font-sans text-brand-dark">
@@ -153,7 +112,7 @@
             <div class="flex flex-col md:flex-row gap-8">
                 <!-- Sidebar Filters -->
                 <aside id="filters-sidebar" class="w-full md:w-64 flex-shrink-0 hidden md:block">
-                    <div class="sticky top-24 bg-white p-6 border border-gray-100 shadow-sm rounded-sm overflow-y-auto hide-scroll" style="max-height: calc(100vh - 7rem);">
+                    <div class="sticky-sidebar bg-white p-6 border border-gray-100 shadow-sm rounded-sm hide-scroll">
                         <h3 class="text-sm font-bold uppercase tracking-widest text-brand-dark mb-6">Filtros</h3>
                         
                         <!-- Categorías -->
@@ -270,17 +229,59 @@
         </div>
     </div>
 
+    <!-- Footer Info -->
+    <footer class="bg-white border-t border-gray-100 py-16">
+        <div class="max-w-7xl mx-auto px-4 grid grid-cols-1 md:grid-cols-2 gap-12 items-start">
+            <!-- Ubicacion -->
+            <div class="flex flex-col items-center md:items-start">
+                <div class="w-10 h-10 bg-brand-pink-light rounded-full flex items-center justify-center text-brand-primary mb-4 shadow-sm border border-brand-primary/10">
+                    <i data-lucide="map-pin" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-lg font-black mb-2 text-brand-dark uppercase tracking-tight">Estamos en Soacha</h3>
+                <p class="text-gray-700 text-xs leading-relaxed mb-4 text-center md:text-left">
+                    Centro Comercial Gran Plaza Soacha<br>
+                    <strong class="text-brand-dark">Local 203B (Piso 2)</strong><br>
+                    <span class="text-[10px] text-gray-500 uppercase tracking-widest">Frente al portal de San Mateo</span>
+                </p>
+            </div>
+
+            <!-- Pagos -->
+            <div class="flex flex-col items-center md:items-start border-t md:border-t-0 md:border-l border-gray-100 pt-8 md:pt-0 md:pl-12">
+                <div class="w-10 h-10 bg-brand-pink-light rounded-full flex items-center justify-center text-brand-primary mb-4 shadow-sm border border-brand-primary/10">
+                    <i data-lucide="credit-card" class="w-4 h-4"></i>
+                </div>
+                <h3 class="text-lg font-black mb-4 text-brand-dark uppercase tracking-tight">Pagos y Créditos</h3>
+                
+                <div class="mb-4 w-full text-center md:text-left">
+                    <p class="text-[8px] font-black uppercase tracking-[0.2em] text-brand-primary mb-2">Créditos con:</p>
+                    <div class="flex gap-2 justify-center md:justify-start">
+                        <span class="font-black text-[9px] uppercase tracking-wider border border-brand-primary/40 text-brand-primary px-2 py-1 rounded bg-pink-50">Addi</span>
+                        <span class="font-black text-[9px] uppercase tracking-wider border border-blue-500/40 text-blue-600 px-2 py-1 rounded bg-blue-50">Sistecrédito</span>
+                    </div>
+                </div>
+
+                <div class="w-full text-center md:text-left">
+                    <p class="text-[8px] font-black uppercase tracking-[0.2em] text-gray-400 mb-2">Aceptamos:</p>
+                    <div class="flex gap-4 flex-wrap justify-center md:justify-start items-center text-brand-dark opacity-80">
+                        <i data-lucide="smartphone" class="w-4 h-4 text-purple-600" title="Nequi"></i>
+                        <i data-lucide="wallet" class="w-4 h-4 text-red-500" title="Daviplata"></i>
+                        <i data-lucide="credit-card" class="w-4 h-4 text-brand-dark" title="Tarjetas"></i>
+                        <i data-lucide="banknote" class="w-4 h-4 text-green-600" title="Efectivo"></i>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </footer>
+
     <!-- Banner de Envíos -->
-    <div class="bg-brand-pink-light py-8 text-brand-dark mt-20 relative z-[45] shadow-inner">
+    <div class="bg-brand-pink-light py-6 text-brand-dark relative z-[45] shadow-inner">
         <div class="max-w-7xl mx-auto px-4 flex flex-col md:flex-row items-center justify-center gap-4 text-center">
-            <div class="w-12 h-12 bg-white rounded-full shadow-sm flex items-center justify-center text-brand-primary">
-                <i data-lucide="truck" class="w-5 h-5"></i>
+            <div class="w-10 h-10 bg-white rounded-full shadow-sm flex items-center justify-center text-brand-primary">
+                <i data-lucide="truck" class="w-4 h-4"></i>
             </div>
             <div>
-                <h4 class="font-serif text-lg text-brand-dark mb-1 uppercase tracking-widest font-bold">Envíos
-                    Nacionales</h4>
-                <p class="text-[9px] uppercase tracking-widest text-brand-primary/80 font-bold">Servicio Contraentrega
-                    en Bogotá y Soacha</p>
+                <h4 class="font-serif text-base text-brand-dark uppercase tracking-widest font-bold">Envíos Nacionales</h4>
+                <p class="text-[8px] uppercase tracking-widest text-brand-primary/80 font-bold leading-none">Servicio Contraentrega</p>
             </div>
         </div>
     </div>
