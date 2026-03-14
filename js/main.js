@@ -1,5 +1,6 @@
 // Kaoba Shop - Catalog Engine (V9 Premium)
 const SPREADSHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQfwuw3BnY0bBXh23gc35YNGzCfpxF-VIQp_5RpKUquDaRY6OXQzCCwlGGmOa_6ltRYY9Q8LR8Pzegq/pub?gid=0&single=true&output=csv';
+const CONFIG_SPREADSHEET_URL = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQfwuw3BnY0bBXh23gc35YNGzCfpxF-VIQp_5RpKUquDaRY6OXQzCCwlGGmOa_6ltRYY9Q8LR8Pzegq/pub?gid=2031766089&single=true&output=csv';
 
 let products = [];
 let cart = JSON.parse(localStorage.getItem('kaoba_cart')) || [];
@@ -62,6 +63,47 @@ const FALLBACK_PRODUCTS = [
     }
 ];
 
+// 1.5 Fetch Configuración
+async function fetchConfig() {
+    if (!CONFIG_SPREADSHEET_URL) return;
+    try {
+        const response = await fetch(CONFIG_SPREADSHEET_URL);
+        const data = await response.text();
+        const lines = data.trim().split('\n');
+        
+        let heroUrl = '';
+        let topBarText = '';
+        
+        lines.forEach(line => {
+            const cols = line.split(',');
+            if (cols.length >= 2) {
+                const key = cols[0].replace(/^"|"$/g, '').trim().toLowerCase();
+                const val = cols[1].replace(/^"|"$/g, '').trim();
+                
+                if (key.includes('imagen principal') || key.includes('hero')) {
+                    heroUrl = val;
+                }
+                if (key.includes('anuncio') || key.includes('bar')) {
+                    topBarText = val;
+                }
+            }
+        });
+        
+        const heroImg = document.getElementById('hero-main-image');
+        if (heroImg && heroUrl && heroUrl.startsWith('http')) {
+            heroImg.src = heroUrl;
+        }
+        
+        const topBar = document.getElementById('top-announcement-bar');
+        if (topBar && topBarText) {
+            topBar.innerHTML = topBarText;
+            topBar.classList.remove('hidden');
+        }
+    } catch (e) {
+        console.warn('Error loading config CSV:', e);
+    }
+}
+
 // 2. Fetch & Render
 async function fetchProducts() {
     const grid = document.getElementById('product-grid');
@@ -82,6 +124,10 @@ async function fetchProducts() {
         const data = await response.text();
         products = parseCSV(data);
         if (products.length === 0) throw new Error("Empty CSV");
+        
+        // Cargar config global (Hero Foto, Top Bar, etc)
+        await fetchConfig();
+        
     } catch (error) {
         console.warn('Error fetching Google Sheets. Loading local fallback data...', error);
         products = FALLBACK_PRODUCTS;
@@ -202,6 +248,30 @@ window.openProductModal = (id) => {
 
     selectedOptions = { size: p.tallas[0] || '', color: p.colores[0] || '' };
 
+    // RELATED / CROSS-SELL PRODUCTS
+    const relatedProducts = products
+        .filter(prod => prod.categoria === p.categoria && prod.codigo !== p.codigo)
+        .sort(() => 0.5 - Math.random())
+        .slice(0, 3);
+        
+    let relatedHTML = '';
+    if (relatedProducts.length > 0) {
+        relatedHTML = `
+            <div class="mt-12 pt-8 border-t border-gray-100">
+                <p class="text-[10px] font-bold uppercase tracking-widest text-gray-500 mb-4 text-center md:text-left">Completa tu look</p>
+                <div class="flex gap-4 overflow-x-auto pb-4 hide-scroll">
+                    ${relatedProducts.map(rp => `
+                        <div onclick="closeProductModal(); setTimeout(() => openProductModal('${rp.codigo}'), 300)" class="w-24 md:w-28 flex-shrink-0 cursor-pointer group">
+                            <img src="${rp.imagen_1}" class="w-full h-32 md:h-36 object-cover rounded-sm mb-2 group-hover:opacity-80 transition-opacity">
+                            <p class="text-[8px] uppercase tracking-widest text-gray-800 font-bold truncate">${rp.nombre}</p>
+                            <p class="text-[9px] text-brand-dark">$${(parseInt(rp.precio) * 1000).toLocaleString()}</p>
+                        </div>
+                    `).join('')}
+                </div>
+            </div>
+        `;
+    }
+
     content.innerHTML = `
         <div class="w-full md:w-1/2 h-[50vh] md:h-full bg-gray-50 flex items-center justify-center relative">
             <div id="modal-carousel" class="swiper modalSwiper w-full h-full">
@@ -238,6 +308,9 @@ window.openProductModal = (id) => {
                     Añadir al Closet
                 </button>
             </div>
+            
+            ${relatedHTML}
+            
         </div>
     `;
 
@@ -409,6 +482,12 @@ window.submitOrder = () => {
     const total = cart.reduce((s, i) => s + (i.price * i.quantity), 0);
     msg += `✅ *PAGO TOTAL: $${total.toLocaleString()}*`;
     
+    // TRACKING HOOKS
+    try {
+        if (window.fbq) fbq('track', 'Purchase', { value: total, currency: 'COP' });
+        if (window.ttq) ttq.track('CompletePayment', { value: total, currency: 'COP' });
+    } catch(e) {}
+
     window.open(`https://wa.me/573028645014?text=${encodeURIComponent(msg)}`, '_blank');
 };
 
