@@ -32,6 +32,16 @@ body {
     font-family: 'Cinzel', serif;
 }
 
+.font-logo {
+    font-family: 'Great Vibes', cursive;
+}
+
+/* Breve Logo Style */
+.breve-logo {
+    height: 1.5rem;
+    filter: brightness(1.1);
+}
+
 /* Scrollbar Hide */
 .scrollbar-hide::-webkit-scrollbar {
     display: none;
