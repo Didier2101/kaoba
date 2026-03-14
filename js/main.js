@@ -41,27 +41,7 @@ function parseCSV(csvText) {
     });
 }
 
-// Fallback Data if Google Sheets blocked (CORS)
-const FALLBACK_PRODUCTS = [
-    {
-        codigo: 'KB-001', nombre: 'Blazer Rosa Pastel', precio: '120', categoria: 'Chaquetas',
-        tallas: ['S', 'M', 'L'], colores: ['Rosa'], descripcion: 'Blazer elegante con corte entallado, ideal para lucir profesional y a la moda.',
-        imagen_1: 'https://images.unsplash.com/photo-1544441893-675973e31985?q=80&w=800&auto=format&fit=crop',
-        imagen_2: 'https://images.unsplash.com/photo-1591561954557-26941169b49e?q=80&w=800&auto=format&fit=crop', imagen_3: ''
-    },
-    {
-        codigo: 'KB-002', nombre: 'Conjunto Ejecutivo', precio: '150', categoria: 'Conjuntos',
-        tallas: ['M', 'L'], colores: ['Negro', 'Beige'], descripcion: 'Conjunto de dos piezas perfecto para la oficina o eventos formales. Comodidad y estilo.',
-        imagen_1: 'https://images.unsplash.com/photo-1594223274512-ad4803739b7c?q=80&w=800&auto=format&fit=crop',
-        imagen_2: '', imagen_3: ''
-    },
-    {
-        codigo: 'KB-003', nombre: 'Chaqueta Denim White', precio: '135', categoria: 'Chaquetas',
-        tallas: ['S', 'M'], colores: ['Blanco'], descripcion: 'Chaqueta en denim blanco premium, una pieza versátil y obligatoria en cualquier outfit.',
-        imagen_1: 'https://images.unsplash.com/photo-1551028719-00167b16eac5?q=80&w=800&auto=format&fit=crop',
-        imagen_2: '', imagen_3: ''
-    }
-];
+
 
 // 1.5 Fetch Configuración
 async function fetchConfig() {
@@ -135,80 +115,153 @@ async function fetchProducts() {
 
     if (grid) renderProductsByCategory(products);
     if (photoSlider) renderPhotoSlider(products);
+    renderDestacados(products);
 }
+
+function renderDestacados(items) {
+    const destacadosSection = document.getElementById('productos-destacados');
+    const destacadosGrid = document.getElementById('destacados-grid');
+    if (!destacadosSection || !destacadosGrid || !items.length) return;
+
+    // Seleccionar 4 productos diferentes aleatoriamente (o podrías definir destacarlos desde Sheets luego)
+    const selected = [...items].sort(() => 0.5 - Math.random()).slice(0, 4);
+
+    destacadosGrid.innerHTML = selected.map(p => {
+        const price = parseInt(p.precio) * 1000;
+        return `
+            <div onclick="openProductModal('${p.codigo}')" class="w-64 md:w-72 flex-shrink-0 cursor-pointer group snap-center bg-gray-50 border border-transparent hover:border-brand-primary/20 transition-all">
+               <div class="relative h-80 overflow-hidden">
+                    <img src="${p.imagen_1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute top-2 right-2 bg-brand-primary text-white text-[8px] uppercase tracking-widest px-2 py-1 font-bold">Top Choice</div>
+               </div>
+               <div class="p-4 bg-white text-center">
+                   <h4 class="font-normal text-sm uppercase tracking-wider mb-1 text-gray-800 truncate">${p.nombre}</h4>
+                   <p class="font-bold text-brand-dark">$${price.toLocaleString()}</p>
+               </div>
+            </div>
+        `;
+    }).join('');
+
+    destacadosSection.classList.remove('hidden');
+}
+
+let activeFilters = { category: '', size: '', color: '' };
 
 function renderProductsByCategory(items) {
     const gridContainer = document.getElementById('product-grid');
     if (!gridContainer) return;
 
-    // Quitamos la clase grid-refined del contenedor padre porque vamos a agrupar por secciones
-    gridContainer.classList.remove('product-grid-refined');
-    
-    // Extraer categorias unicas
+    window.allProductsData = items;
+
+    // Filters Arrays
     const categorias = [...new Set(items.map(p => p.categoria).filter(c => c))];
+    const tallasSet = new Set();
+    const coloresSet = new Set();
     
-    // Inyectar Tabs en el DOM si el contenedor existe
-    const tabsContainer = document.getElementById('category-tabs');
-    if (tabsContainer) {
-        tabsContainer.innerHTML = categorias.map((cat, index) => `
-            <button onclick="filterByCategory('${cat}')" id="tab-${cat.replace(/\s+/g, '-')}" class="category-tab px-4 py-2 text-[10px] md:text-xs uppercase tracking-[0.2em] transition-all border-b-2 ${index === 0 ? 'border-brand-primary text-brand-dark font-bold' : 'border-transparent text-gray-400 hover:text-brand-dark'}">
+    items.forEach(p => {
+        p.tallas.forEach(t => tallasSet.add(t));
+        p.colores.forEach(c => coloresSet.add(c));
+    });
+    
+    const tallas = [...tallasSet];
+    const colores = [...coloresSet];
+
+    // Inyectar en Sidebar
+    const catContainer = document.getElementById('filter-categories');
+    if (catContainer) {
+        catContainer.innerHTML = categorias.map(cat => `
+            <button onclick="setFilter('category', '${cat}')" id="cat-${cat.replace(/\s+/g, '-')}" class="filter-btn-category text-left text-xs uppercase tracking-widest text-gray-400 hover:text-brand-dark transition-colors py-1 data-[active=true]:font-bold data-[active=true]:text-brand-primary">
                 ${cat}
             </button>
         `).join('');
     }
-
-    // Guardar referencia global para el filtro
-    window.allProductsData = items;
     
-    // Renderizar la primera categoría por defecto si hay categorias
-    if (categorias.length > 0) {
-        filterByCategory(categorias[0]);
+    const sizeContainer = document.getElementById('filter-sizes');
+    if (sizeContainer) {
+        sizeContainer.innerHTML = tallas.map(t => `
+            <button onclick="setFilter('size', '${t}')" id="size-${t.replace(/\s+/g, '-')}" class="filter-btn-size w-8 h-8 flex items-center justify-center border border-gray-200 text-[10px] font-bold uppercase text-gray-500 hover:border-brand-dark transition-all data-[active=true]:bg-brand-dark data-[active=true]:text-white data-[active=true]:border-brand-dark">
+                ${t}
+            </button>
+        `).join('');
     }
+    
+    const colorsContainer = document.getElementById('filter-colors');
+    if (colorsContainer) {
+        colorsContainer.innerHTML = colores.map(c => `
+            <button onclick="setFilter('color', '${c}')" id="color-${c.replace(/\s+/g, '-')}" class="filter-btn-color px-3 py-1 border border-gray-200 text-[10px] font-bold uppercase text-gray-500 hover:border-brand-dark transition-all data-[active=true]:bg-brand-dark data-[active=true]:text-white data-[active=true]:border-brand-dark">
+                ${c}
+            </button>
+        `).join('');
+    }
+    
+    applyCatalogFilters();
 }
 
-window.filterByCategory = (catSelected) => {
+window.setFilter = (type, value) => {
+    if (activeFilters[type] === value) activeFilters[type] = '';
+    else activeFilters[type] = value;
+    applyCatalogFilters();
+};
+
+window.clearCatalogFilters = () => {
+    activeFilters = { category: '', size: '', color: '' };
+    applyCatalogFilters();
+};
+
+window.applyCatalogFilters = () => {
     const gridContainer = document.getElementById('product-grid');
     if (!gridContainer || !window.allProductsData) return;
-
-    // Actualizar estilos activos de los Tabs
-    document.querySelectorAll('.category-tab').forEach(tab => {
-        tab.classList.remove('border-brand-primary', 'text-brand-dark', 'font-bold');
-        tab.classList.add('border-transparent', 'text-gray-400');
-    });
-
-    const activeTab = document.getElementById(`tab-${catSelected.replace(/\s+/g, '-')}`);
-    if (activeTab) {
-        activeTab.classList.remove('border-transparent', 'text-gray-400');
-        activeTab.classList.add('border-brand-primary', 'text-brand-dark', 'font-bold');
+    
+    // Update active UI state
+    document.querySelectorAll('.filter-btn-category').forEach(btn => btn.removeAttribute('data-active'));
+    document.querySelectorAll('.filter-btn-size').forEach(btn => btn.removeAttribute('data-active'));
+    document.querySelectorAll('.filter-btn-color').forEach(btn => btn.removeAttribute('data-active'));
+    
+    if (activeFilters.category) document.getElementById(`cat-${activeFilters.category.replace(/\s+/g, '-')}`)?.setAttribute('data-active', 'true');
+    if (activeFilters.size) document.getElementById(`size-${activeFilters.size.replace(/\s+/g, '-')}`)?.setAttribute('data-active', 'true');
+    if (activeFilters.color) document.getElementById(`color-${activeFilters.color.replace(/\s+/g, '-')}`)?.setAttribute('data-active', 'true');
+    
+    let filtered = window.allProductsData;
+    
+    if (activeFilters.category) filtered = filtered.filter(p => p.categoria === activeFilters.category);
+    if (activeFilters.size) filtered = filtered.filter(p => p.tallas.includes(activeFilters.size));
+    if (activeFilters.color) filtered = filtered.filter(p => p.colores.includes(activeFilters.color));
+    
+    const noProductsMsg = document.getElementById('no-products-msg');
+    if (filtered.length === 0) {
+        gridContainer.innerHTML = '';
+        if(noProductsMsg) noProductsMsg.classList.remove('hidden');
+        return;
     }
+    if (noProductsMsg) noProductsMsg.classList.add('hidden');
 
-    const catProducts = window.allProductsData.filter(p => p.categoria === catSelected);
-
-    gridContainer.innerHTML = `
-        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-16 animate-fade-in">
-            ${catProducts.map(p => {
-                const price = parseInt(p.precio) * 1000;
-                return `
-                    <div onclick="openProductModal('${p.codigo}')" class="product-item product-card bg-white p-4 group cursor-pointer inline-block w-full border border-transparent hover:border-gray-100 transition-colors" data-aos-disabled="true">
-                        <div class="relative h-[26rem] md:h-96 overflow-hidden mb-4 bg-gray-50 rounded-sm">
-                            <img src="${p.imagen_1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
-                            <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
-                                <span class="bg-white text-black px-6 py-3 text-[10px] font-bold uppercase tracking-widest shadow-2xl">Visualizar</span>
-                            </div>
-                        </div>
-                        <h3 class="font-normal text-sm md:text-base uppercase tracking-wider mb-2 text-gray-800">${p.nombre}</h3>
-                        <div class="flex justify-between items-center mt-3">
-                            <span class="text-sm font-bold text-black">$${price.toLocaleString()}</span>
-                            <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">${p.codigo}</span>
-                        </div>
+    gridContainer.innerHTML = filtered.map(p => {
+        const price = parseInt(p.precio) * 1000;
+        return `
+            <div onclick="openProductModal('${p.codigo}')" class="w-full sm:w-64 flex-shrink-0 cursor-pointer group bg-white border border-transparent hover:border-gray-100 transition-colors animate-fade-in p-2">
+               <div class="relative h-80 overflow-hidden rounded-sm mb-4 bg-gray-50">
+                    <img src="${p.imagen_1}" class="w-full h-full object-cover group-hover:scale-105 transition-transform duration-700">
+                    <div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                        <span class="bg-white text-black px-6 py-3 text-[10px] font-bold uppercase tracking-widest shadow-2xl">Visualizar</span>
                     </div>
-                `;
-            }).join('')}
-        </div>
-    `;
+               </div>
+               <h3 class="font-normal text-xs md:text-sm uppercase tracking-wider mb-2 text-gray-800">${p.nombre}</h3>
+               <div class="flex justify-between items-center mt-3">
+                   <span class="text-sm font-bold text-black">$${price.toLocaleString()}</span>
+                   <span class="text-[9px] font-bold uppercase tracking-[0.2em] text-gray-400">${p.codigo}</span>
+               </div>
+            </div>
+        `;
+    }).join('');
 
     if (window.lucide) lucide.createIcons();
-}
+};
+
+window.filterByCategory = (cat) => {
+    // Alias para cualquier llamado viejo
+    activeFilters.category = cat;
+    applyCatalogFilters();
+};
 
 function renderPhotoSlider(items) {
     const slider = document.getElementById('home-photo-slider');
