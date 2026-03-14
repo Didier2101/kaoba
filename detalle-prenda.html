@@ -48,19 +48,29 @@
         </div>
     </footer>
 
-    <!-- Scripts -->
+    <!-- External Libraries -->
+    <script src="https://unpkg.com/aos@2.3.1/dist/aos.js"></script>
     <script src="https://cdn.jsdelivr.net/npm/swiper@11/swiper-bundle.min.js"></script>
+
+    <!-- Core Scripts Modular -->
+    <script src="js/utils.js"></script>
+    <script src="js/config.js"></script>
+    <script src="js/catalog.js"></script>
+    <script src="js/modal.js"></script>
+    <script src="js/cart.js"></script>
     <script src="js/main.js"></script>
+    
     <script>
         document.addEventListener('DOMContentLoaded', () => {
             const params = new URLSearchParams(window.location.search);
             const productCode = params.get('id');
             if (productCode) {
-                // Wait for products to load from main.js (which runs on load)
                 const checkInterval = setInterval(() => {
                     if (window.products && window.products.length > 0) {
                         clearInterval(checkInterval);
-                        renderSingleProductDetail(productCode);
+                        if (window.renderSingleProductDetail) {
+                            renderSingleProductDetail(productCode);
+                        }
                     }
                 }, 100);
             } else {
@@ -68,6 +78,7 @@
             }
         });
 
+        // This function is specific to this page, keep it here or move to a detail.js if needed
         function renderSingleProductDetail(code) {
             const p = window.products.find(prod => prod.codigo === code);
             const container = document.getElementById('detalle-container');
@@ -76,7 +87,6 @@
                 return;
             }
 
-            // Update Page Title
             document.title = `${p.nombre} | Kaoba Shop`;
 
             container.innerHTML = `
